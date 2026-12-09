@@ -1,0 +1,7 @@
+Verified environment: Debian Linux, default CCS_QUANTLIB=OFF
+GCC 14.2.0
+CMake 3.31.10
+Python 3.13.5
+Boost headers 1.83
+Optional QuantLib adapter: untested in this build.
+Market fixtures: synthetic, weekends-only calendars.

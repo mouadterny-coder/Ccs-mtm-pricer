@@ -1,0 +1,8 @@
+{
+  "id": "EUR_UP_USD_RATE_UP_BASIS_DOWN",
+  "spot_delta": 0.05,
+  "quote_shocks": [
+    {"quote_id": "USD_OIS_60M", "delta": 0.001, "unit": "DECIMAL"},
+    {"quote_id": "CCS_60M", "delta": -10, "unit": "BPS"}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "fixed_term",
+  "base": "EUR",
+  "quote": "USD",
+  "collateral": "USD",
+  "reporting": "USD",
+  "start": "2026-11-30",
+  "end": "2031-11-30",
+  "fair_leg": 0,
+  "legs": [
+    {
+      "currency": "EUR",
+      "type": "TERM",
+      "direction": "RECEIVE",
+      "notional": 10000000.0,
+      "months": 3,
+      "calendar": "JOINT",
+      "fixing_calendar": "JOINT",
+      "day_count": "ACT/360",
+      "bdc": "MF",
+      "stub": "SHORT_BACK",
+      "payment_lag": 0,
+      "initial_exchange": true,
+      "final_exchange": true,
+      "intermediate_exchange": true,
+      "index": "EURIBOR3M",
+      "projection": "P.EUR.EURIBOR3M",
+      "fixing_lag": 2,
+      "spread": 0.001
+    },
+    {
+      "currency": "USD",
+      "type": "FIXED",
+      "direction": "PAY",
+      "notional": 11000000.0,
+      "months": 6,
+      "calendar": "JOINT",
+      "fixing_calendar": "JOINT",
+      "day_count": "ACT/360",
+      "bdc": "MF",
+      "stub": "SHORT_BACK",
+      "payment_lag": 0,
+      "initial_exchange": true,
+      "final_exchange": true,
+      "intermediate_exchange": true,
+      "fixed_rate": 0.04
+    }
+  ],
+  "reset": {
+    "currency": "USD",
+    "index": "EURUSD",
+    "calendar": "JOINT",
+    "months": 3,
+    "fixing_lag": 2,
+    "value_lag": 2,
+    "payment_lag": 0,
+    "initial_method": "FX",
+    "bdc": "MF"
+  }
+}

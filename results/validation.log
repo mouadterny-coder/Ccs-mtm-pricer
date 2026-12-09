@@ -1,0 +1,49 @@
+CMake Release build and CTest
+
+PASS standalone curve builder and calibration rollback
+PASS external CMake consumer with CCS_BUILD_PRICER=OFF
+
+PASS independent flat-curve reference NPV
+PASS independent fair spread
+PASS all 38 USD quote calibrations
+PASS recovered independent flat rates
+PASS PV sum
+PASS USD and EUR principal conservation
+PASS initial exchange cancellation
+PASS FX notional identity
+PASS opposite trade
+PASS double notional
+PASS fair spread reprices at par
+PASS reporting currency conversion
+PASS reverse_reset finite
+PASS inverse reset identity
+PASS constant finite
+PASS constant notional no FX resets
+PASS seasoned finite
+PASS seasoned excludes settled principal and keeps agreed notional
+PASS fixed_term finite
+PASS amortizing finite
+PASS amortization applied
+PASS rfr_shift finite
+PASS nonlinear spread root
+PASS EUR collateral and reverse reset
+PASS one-period fixed coupon amount
+PASS today flow inclusion rule
+PASS matured trade no old fixing requirement
+PASS error: Curve coverage exceeded
+PASS error: Unknown field leg.spred
+PASS error: conversion of data to type
+PASS error: Trade CSA mismatch
+PASS error: Explicit initial FX must be positive
+PASS zero notional
+PASS disabled lagged principal needs no historical FX fixing
+PASS error: Missing published historical fixing
+PASS outstanding lagged final principal survives settled coupons
+PASS matured inside-spread fair quote is undefined
+PASS error: Missing published historical fixing
+PASS error: Duplicate/non-increasing pillar
+PASS error: Rate quote unit invalid
+PASS scenario P&L reconciliation
+PASS historical reset invariant under scenario
+PASS negative rates and discount factors above one
+43 checks passed.

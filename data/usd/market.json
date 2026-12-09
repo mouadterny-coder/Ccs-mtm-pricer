@@ -1,0 +1,29 @@
+{
+  "valuation_date": "2026-11-26",
+  "cutoff_utc": "2026-11-26T16:00:00Z",
+  "base": "EUR",
+  "quote": "USD",
+  "collateral": "USD",
+  "quality": "SYNTHETIC",
+  "snapshot_id": "DEMO-USD-20261126",
+  "source": "Independent flat-curve fixture",
+  "spot": 1.1,
+  "spot_date": "2026-11-30",
+  "pip_size": 0.0001,
+  "calendars": {
+    "JOINT": {
+      "from": "2020-01-01",
+      "to": "2050-12-31",
+      "backend": "FILE"
+    }
+  },
+  "holidays_file": "holidays.csv",
+  "quotes_file": "quotes.csv",
+  "fixings_file": "fixings.csv",
+  "curve_order": [
+    "D.EUR.EUR",
+    "D.USD.USD",
+    "P.EUR.EURIBOR3M",
+    "D.EUR.USD"
+  ]
+}
