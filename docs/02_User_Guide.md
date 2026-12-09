@@ -174,6 +174,7 @@ A market directory is an internally consistent snapshot, not a list of arbitrary
 | `calendars` | Map calendar ID -> `{from,to,backend}` ISO coverage, backend FILE by default |
 | `holidays_file` | Relative calendar holiday CSV path |
 | `quotes_file` | Relative calibration quote CSV path |
+| `quote_metadata_file` | Optional relative path for quote observation time, source, bid and ask |
 | `fixings_file` | Relative fixing CSV path |
 | `curve_order` | Array of ordered curve IDs; all quote targets must appear |
 
@@ -270,7 +271,8 @@ The units must equal the quote's raw unit. Spot delta is an absolute outright ch
 
 | File | Contents |
 |---|---|
-| `summary.txt` | Key=value metadata, model, valuation date, NPV, both leg PVs, spot, same-day FX, fair spread per leg in bp, spread PV01, fixed par rate if fixed leg |
+| `summary.txt` | Trade and snapshot metadata, dirty NPV in both currencies, reporting and local-currency PV per leg, booked and fair spreads, contractual spread PV01, signed linear spread annuity and fixed par rate where applicable |
+| `quote_metadata.csv` | Optional observed quote provenance. Includes both observed mid and the calibration input so scenario bumps can be traced. |
 | `cashflows.csv` | Leg index, local currency, event, KNOWN/FORECAST, accrual and payment dates, first rate/event fixing, notional fixing, FX value date, reset FX, notional, equivalent annualized rate, signed local amount, DF, reporting PV |
 | `notional_resets.csv` | Outstanding resetting-leg principal payments including final; fixing, associated FX value date and notional |
 | `curves.csv` | Calibrated node dates, DFs, continuous zero rates ACT/365F |
@@ -303,3 +305,12 @@ The units must equal the quote's raw unit. Spot delta is an absolute outright ch
 ## 10. Reproducibility and release checklist
 
 Record compiler/Boost/QuantLib versions and build options, exact trade file, full market folder, fixture version or vendor timestamp, CLI options and outputs. Keep fresh output paths per run and check exit status. Test against independent manual cash-flow schedules, curve nodes, par and off-market NPV, bucket bumps and currency conversion before relying on the output. Use authorized real market data and a reference pricing system with matching CSA, calendars, fixing histories, interpolation and conventions. No production validation is claimed. The package's recorded test log is evidence for the supplied synthetic configuration only. The optional QuantLib adapter, other pairs, real market calibration and production conventions remain unverified.
+
+
+### Quote provenance and spread reporting
+
+An optional `quote_metadata_file` may contain a subset of the calibration quotes. It uses the header `quote_id,observed_utc,source,bid,ask`. Quote IDs must match `quotes_file`, appear once and use the same raw unit as the quote. The quote value is the observed mid and must fall within the supplied bid/ask. Timestamps use the snapshot's UTC format and cannot exceed its cutoff. A scenario changes the calibration input and preserves the original observed bid, mid and ask. A snapshot without quote provenance produces a header-only provenance report.
+
+`npv_dirty_<CCY>` reports the trade value in each currency using same-day FX. `leg*_pv_local` reports each leg in its cash-flow currency. Existing `npv_dirty` and `leg*_pv` fields use the selected reporting currency. `fair_spread_reference_leg` records the trade's preferred quotation leg, and each fair spread holds the other leg's contractual spread fixed.
+
+A signed spread annuity measures the reporting-currency PV change per unit of decimal spread. Dividing it by 10,000 gives signed contractual spread PV01 for a linear coupon. When the spread enters inside the overnight compounding product, the annuity field is undefined and the PV01 field reports the finite +1 bp repricing. Market basis sensitivity comes from bumping market calibration quotes and rebuilding curves.

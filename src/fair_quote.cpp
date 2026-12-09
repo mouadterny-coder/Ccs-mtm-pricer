@@ -34,6 +34,13 @@ double FairQuoteSolver::solve(const Trade& t, const Market& m, int leg, bool fix
     return RootSolver::bisect([&](double x) { return set(x) / std::max(1., l.notional); }, -.5, .5, 1e-13);
 }
 
+double FairQuoteSolver::spreadPv01(const Trade& trade, const Market& market, int leg, double baseNpv,
+                                   bool includeToday) {
+    Trade bumped = trade;
+    bumped.legs.at(leg).spread += .0001;
+    return SwapPricer::price(bumped, market, includeToday).npv - baseNpv;
+}
+
 double fair(const Trade& t, const Market& m, int leg, bool fixed, bool includeToday) {
     return FairQuoteSolver::solve(t, m, leg, fixed, includeToday);
 }

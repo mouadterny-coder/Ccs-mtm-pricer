@@ -23,6 +23,16 @@ void ReportWriter::curves(const Market& m, const std::vector<Calibration>& r, co
     for (auto& x : r)
         g << x.id << ',' << x.type << ',' << x.target << ',' << iso(x.pillar) << ',' << x.unit << ','
           << x.market << ',' << x.model << ',' << x.error << '\n';
+    auto metadata = reportFile(out / "quote_metadata.csv");
+    metadata << "quote_id,unit,observed_utc,source,bid,observed_mid,ask,calibration_input\n";
+    for (const auto& quote : m.quotes) {
+        const auto observed = m.quoteMetadata.find(quote.id);
+        if (observed == m.quoteMetadata.end())
+            continue;
+        const auto& item = observed->second;
+        metadata << quote.id << ',' << quote.unit << ',' << item.observedUtc << ',' << item.source << ','
+                 << item.bid << ',' << item.mid << ',' << item.ask << ',' << quote.value << '\n';
+    }
     auto h = reportFile(out / "fx_forwards.csv");
     h << "date,quote_per_base\n";
     std::set<Date> ds{m.today, m.spotDate};
@@ -63,7 +73,14 @@ void ReportWriter::valuation(const Trade& t, const Market& m, const Result& p,
       << "\nmodel=DETERMINISTIC_DAILY_RFR\ncollateral=" << t.collateral << "\nreporting=" << t.reporting
       << "\ninclude_today=" << inc << "\nnpv_dirty=" << p.npv << "\nleg0_pv=" << p.legPv[0]
       << "\nleg1_pv=" << p.legPv[1] << "\nspot=" << m.spot << "\nsame_day_fx=" << m.sameDay() << "\n";
+    s << "npv_dirty_" << t.base << '=' << p.npv * m.convert(t.reporting, t.base) << '\n'
+      << "npv_dirty_" << t.quote << '=' << p.npv * m.convert(t.reporting, t.quote) << '\n'
+      << "fair_spread_reference_leg=" << t.fairLeg << '\n';
     for (int i = 0; i < 2; ++i) {
+        const auto& leg = t.legs[i];
+        s << "leg" << i << "_currency=" << leg.currency << '\n'
+          << "leg" << i << "_pv_local=" << p.legPv[i] * m.convert(t.reporting, leg.currency) << '\n'
+          << "contractual_spread_leg" << i << "_bps=" << leg.spread * 1e4 << '\n';
         s << "fair_spread_leg" << i << "_bps=";
         try {
             s << fair(t, m, i, false, inc) * 1e4;
@@ -80,9 +97,14 @@ void ReportWriter::valuation(const Trade& t, const Market& m, const Result& p,
             }
             s << '\n';
         }
-        Trade bumped = t;
-        bumped.legs[i].spread += .0001;
-        s << "spread_pv01_leg" << i << '=' << price(bumped, m, inc).npv - p.npv << '\n';
+        const double pv01 = FairQuoteSolver::spreadPv01(t, m, i, p.npv, inc);
+        s << "spread_pv01_leg" << i << '=' << pv01 << '\n';
+        s << "signed_spread_annuity_leg" << i << '=';
+        if (leg.spreadInside)
+            s << "undefined";
+        else
+            s << pv01 * 1e4;
+        s << '\n';
     }
     s << "warning=Deterministic future FX and rate approximation; no XVA or collateral optionality.\n";
     std::cout << std::setprecision(12) << "NPV " << t.reporting << ' ' << p.npv << " | " << p.flows.size()

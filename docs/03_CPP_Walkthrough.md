@@ -194,3 +194,17 @@ Each `CalibrationInstrument` loads its template, sets the quote dates, validates
 | `CurveBuilder` | Solve ordered discount-factor pillars using direct factors or caller-supplied residuals | `include/ccs/curve_builder.hpp`, `src/curve_builder.cpp` |
 | `CalibrationInstrument`, `CurveBootstrapper` | Determine quote pillars, calibrate curves and verify residuals before committing them | `src/calibration_instrument.cpp`, `src/curve_bootstrapper.cpp` |
 | `RiskEngine`, `ScenarioEngine`, `ReportWriter` | Recalibrate shocked snapshots and write valuation, risk and scenario reports | `src/risk_engine.cpp`, `src/scenario_engine.cpp`, `src/report_writer.cpp` |
+
+## 15. Coverage of the shared MtM CCS discussion
+
+| Topic | Where it is handled |
+|---|---|
+| Two-currency payoff, configurable reset leg and all principal exchanges | `NotionalSchedule` and `CashflowBuilder` |
+| Term coupons, realized and projected daily overnight compounding, and contractual observation conventions | `CouponCalculator`, `FixingResolver` and `Schedule` |
+| CSA-aware discounting, spot and forwards, and reporting-currency conversion | `Market` and `SwapPricer` |
+| OIS, IRS, FX and CCS quote fitting and input/model residuals | `CurveBootstrapper`, `CalibrationInstrument` and the independent `Quanteam::Curves` target |
+| Local and reporting PV, booked and fair spreads, linear spread annuity and contractual PV01 | `FairQuoteSolver` and `ReportWriter` |
+| Quote time, source and bid/ask provenance | Optional market quote metadata file and `quote_metadata.csv` |
+| Spot, rate and market basis quote risk | `RiskEngine` recalibrates the market for each up and down quote bump |
+
+The shared discussion illustrates a QuantLib-native implementation and term-curve quotes from FRAs and futures. This project uses a custom deterministic pricing and calibration engine with an optional QuantLib calendar adapter. The term-curve adapter supports IRS and direct curve nodes. Adding FRAs or futures requires the relevant instrument and settlement conventions. The report provides dirty PV. Clean PV depends on a defined accrued-interest adjustment for the trade and its reporting convention.

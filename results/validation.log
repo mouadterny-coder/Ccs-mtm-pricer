@@ -11,6 +11,9 @@ PASS PV sum
 PASS USD and EUR principal conservation
 PASS initial exchange cancellation
 PASS FX notional identity
+PASS summary reports both pair currencies and reconciles local leg PVs
+PASS contract spreads and fair-spread reference leg are reported
+PASS signed linear spread annuities reconcile to contractual PV01
 PASS opposite trade
 PASS double notional
 PASS fair spread reprices at par
@@ -25,6 +28,7 @@ PASS fixed_term finite
 PASS amortizing finite
 PASS amortization applied
 PASS rfr_shift finite
+PASS compounded spread reports PV01 without a constant annuity
 PASS nonlinear spread root
 PASS EUR collateral and reverse reset
 PASS one-period fixed coupon amount
@@ -43,7 +47,10 @@ PASS matured inside-spread fair quote is undefined
 PASS error: Missing published historical fixing
 PASS error: Duplicate/non-increasing pillar
 PASS error: Rate quote unit invalid
+PASS calibration preserves observed quote provenance
+PASS error: Quote observation must be at or before market cutoff
+PASS error: Quote mid outside bid/ask
 PASS scenario P&L reconciliation
 PASS historical reset invariant under scenario
 PASS negative rates and discount factors above one
-43 checks passed.
+50 checks passed.

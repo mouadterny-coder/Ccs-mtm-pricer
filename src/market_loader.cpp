@@ -7,13 +7,31 @@
 namespace ccs {
 using namespace detail;
 
+static void loadQuoteMetadata(Market& market, const Path& file) {
+    for (const auto& row : csv(file, "quote_id,observed_utc,source,bid,ask")) {
+        const auto& id = row[0];
+        const auto quote = std::find_if(market.quotes.begin(), market.quotes.end(),
+                                        [&](const Quote& item) { return item.id == id; });
+        require(quote != market.quotes.end(), "Unknown quote metadata ID: " + id);
+        require(timestamp(row[1]) && row[1] <= market.cutoff,
+                "Quote observation must be at or before market cutoff: " + id);
+        require(safeToken(row[2]), "Quote metadata source required: " + id);
+        const double bid = number(row[3]);
+        const double ask = number(row[4]);
+        require(bid <= quote->value && quote->value <= ask, "Quote mid outside bid/ask: " + id);
+        require(
+            market.quoteMetadata.emplace(id, QuoteMetadata{row[1], row[2], bid, quote->value, ask}).second,
+            "Duplicate quote metadata: " + id);
+    }
+}
+
 // Load immutable raw snapshot inputs before building any curves.
 Market MarketLoader::load(const Path& p) {
     auto j = json(p);
     keys(j,
          {"valuation_date", "cutoff_utc", "base", "quote", "collateral", "quality", "snapshot_id", "source",
           "spot", "spot_date", "pip_size", "calendars", "holidays_file", "quotes_file", "fixings_file",
-          "curve_order"},
+          "curve_order", "quote_metadata_file"},
          "market");
     Market m;
     m.folder = p.parent_path();
@@ -99,6 +117,8 @@ Market MarketLoader::load(const Path& p) {
             require(q.unit == "DECIMAL" || q.unit == "BPS" || q.unit == "PERCENT", "Rate quote unit invalid");
         m.quotes.push_back(q);
     }
+    if (const auto file = j.get_optional<std::string>("quote_metadata_file"))
+        loadQuoteMetadata(m, m.folder / *file);
     std::set<std::string> cs;
     for (auto& x : j.get_child("curve_order")) {
         auto id = x.second.get_value<std::string>();

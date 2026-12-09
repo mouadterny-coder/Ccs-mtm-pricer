@@ -17,6 +17,10 @@ struct Quote {
     double value = 0;
     int leg = 0;
 };
+struct QuoteMetadata {
+    std::string observedUtc, source;
+    double bid, mid, ask;
+};
 struct Market {
     Date today, spotDate;
     std::string cutoff, base, quote, collateral, quality, snapshotId, source;
@@ -27,6 +31,7 @@ struct Market {
     std::vector<Quote> quotes;
     std::vector<std::string> curveOrder;
     std::map<std::string, Curve> curves;
+    std::map<std::string, QuoteMetadata> quoteMetadata;
     const Calendar& cal(const std::string& id) const;
     const Curve& curve(const std::string& id) const;
     double discount(const std::string& c, const std::string& collateral, Date d) const;
